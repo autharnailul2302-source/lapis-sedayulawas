@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LAPIS — Monitoring Limbah Pesisir Sedayulawas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lagoon:#163B5C;
+    --lagoon-2:#1F4E73;
+    --ocean:#2E6DA4;
+    --leaf:#3FA76B;
+    --amber:#F4A300;
+    --red:#D64550;
+    --green:#3AA655;
+    --paper:#EFF5F4;
+    --card:#FFFFFF;
+    --ink:#173245;
+    --ink-soft:#57707D;
+    --line:#DCE6E4;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex; justify-content:center;
+  }
+  .app{width:100%;max-width:460px;min-height:100vh;background:var(--paper);padding-bottom:40px;}
+  h1,h2,h3{font-family:'Barlow Condensed',sans-serif;}
+  a{color:inherit;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{position:sticky;top:0;z-index:20;background:var(--lagoon);color:#fff;padding:16px 18px 14px;border-bottom:3px solid var(--leaf);}
+  .brand{display:flex;align-items:center;gap:9px;}
+  .brand-mark{
+    width:36px;height:36px;border-radius:9px;
+    background:linear-gradient(155deg,var(--ocean),var(--leaf));
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#fff;
+    box-shadow:0 3px 0 rgba(0,0,0,.22);
+  }
+  .brand-text h1{margin:0;font-size:20px;letter-spacing:.3px;font-weight:800;}
+  .brand-text p{margin:0;font-size:10.5px;color:#9FC6C2;letter-spacing:.4px;text-transform:uppercase;font-family:'Space Mono',monospace;}
+
+  .roleswitch{display:flex;gap:4px;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px;}
+  .roleswitch button{flex:1;padding:9px 4px;border:0;border-radius:9px;background:transparent;color:#AFCFCB;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:.18s;}
+  .roleswitch button.active{background:var(--leaf);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2);}
+
+  main{padding:18px;}
+  section{margin-bottom:20px;}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px 2px;font-weight:700;}
+
+  .card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--line);}
+
+  /* ---------- GAUGE ---------- */
+  .gaugebox{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px;}
+  .gaugebox svg{width:180px;height:130px;}
+  .gauge-caption{font-size:11px;color:var(--ink-soft);margin-top:2px;text-align:center;}
+  .gauge-tag{
+    margin-top:6px;font-family:'Space Mono',monospace;font-size:10.5px;font-weight:700;
+    padding:3px 10px;border-radius:99px;color:#fff;
+  }
+
+  /* ---------- WARGA: CAPTURE MOCK ---------- */
+  .capturecard{background:var(--lagoon);border-radius:var(--radius);padding:16px;color:#fff;position:relative;overflow:hidden;}
+  .capturecard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(244,163,0,.18),transparent 55%);}
+  .capture-frame{
+    position:relative;border:2px dashed rgba(255,255,255,.35);border-radius:12px;
+    height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-bottom:12px;
+    background:rgba(255,255,255,.04);
+  }
+  .capture-frame .icon{font-size:28px;}
+  .capture-frame p{margin:0;font-size:11px;color:#B9D6D2;text-align:center;padding:0 20px;}
+  .gpslock{display:flex;align-items:center;gap:8px;background:rgba(58,166,85,.18);border:1px solid rgba(58,166,85,.4);border-radius:10px;padding:8px 10px;font-size:11.5px;color:#8FE3A6;font-weight:600;}
+  .gpslock .dot{width:7px;height:7px;border-radius:50%;background:#3AA655;animation:pulse 1.4s infinite;flex-shrink:0;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .wilayah-picker{display:flex;gap:6px;margin-top:10px;}
+  .wilayah-picker button{
+    flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);color:#DCEDEA;
+    padding:8px 4px;border-radius:9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .wilayah-picker button.active{background:var(--leaf);color:#fff;border-color:var(--leaf);}
+  .sim-note{font-size:9.5px;color:#7FA29E;margin-top:8px;text-align:center;}
+
+  /* ---------- INDICATOR SLIDERS ---------- */
+  .indicator{margin-bottom:16px;}
+  .indicator-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+  .indicator-head b{font-size:13px;}
+  .indicator-head span{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;color:var(--lagoon);}
+  input[type=range]{
+    width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,var(--green),var(--amber) 60%,var(--red));outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;
+    border:3px solid var(--lagoon);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.3);
+  }
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--lagoon);cursor:pointer;}
+  .indicator-label{font-size:11px;color:var(--ink-soft);margin-top:5px;min-height:15px;}
+
+  .btn{width:100%;border:0;border-radius:12px;padding:13px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:.3px;cursor:pointer;transition:.15s;}
+  .btn-primary{background:var(--leaf);color:#fff;box-shadow:0 3px 0 #2C7A4E;}
+  .btn-primary:active{transform:translateY(2px);box-shadow:0 1px 0 #2C7A4E;}
+  .btn-ghost{background:transparent;color:var(--lagoon);border:1.5px dashed var(--lagoon);}
+  .btn-danger{background:var(--red);color:#fff;box-shadow:0 3px 0 #A5323C;}
+  .btn-danger:disabled{background:#E5D9D4;color:#B6A69F;box-shadow:none;cursor:not-allowed;}
+
+  .toast{margin-top:10px;background:#EAF6ED;border:1px solid #BFE4C7;color:#20713A;border-radius:10px;padding:10px 12px;font-size:12.5px;display:none;font-weight:600;line-height:1.5;}
+  .toast.show{display:block;}
+  .toast b{font-family:'Space Mono',monospace;}
+
+  /* ---------- LEADERBOARD ---------- */
+  .lbrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);}
+  .lbrow:last-child{border-bottom:0;}
+  .lbrank{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;color:var(--ink-soft);width:20px;}
+  .lbname{flex:1;font-size:13px;font-weight:600;}
+  .lbname.me{color:var(--lagoon);}
+  .lbpoin{font-family:'Space Mono',monospace;font-weight:700;font-size:12.5px;color:var(--leaf);}
+
+  /* ---------- REPORT LIST ---------- */
+  .warning-banner{
+    display:flex;gap:10px;align-items:flex-start;background:#FDEDE9;border:1px solid #F5C4BA;
+    border-radius:12px;padding:12px;margin-bottom:14px;
+  }
+  .warning-banner .ic{font-size:20px;}
+  .warning-banner b{display:block;font-size:12.5px;color:var(--red);margin-bottom:2px;}
+  .warning-banner p{margin:0;font-size:11.5px;color:#8A4D45;line-height:1.5;}
+
+  .replist{display:flex;flex-direction:column;gap:10px;}
+  .repcard{border:1px solid var(--line);border-radius:12px;padding:12px;}
+  .repcard-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+  .repcard-top .loc{font-size:12.5px;font-weight:700;}
+  .repcard-top .time{font-size:10px;color:var(--ink-soft);font-family:'Space Mono',monospace;}
+  .scorepill{font-family:'Space Mono',monospace;font-weight:700;font-size:11px;color:#fff;padding:2px 8px;border-radius:99px;flex-shrink:0;}
+  .repcard-sum{font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;line-height:1.5;}
+  .statuspill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:99px;display:inline-block;}
+  .statuspill.baru{background:#FDEDE9;color:var(--red);}
+  .statuspill.progress{background:#FFF3DC;color:#96690B;}
+  .statuspill.selesai{background:#E9F6EC;color:#20713A;}
+  .statuspill.eskalasi{background:#EAE3F7;color:#5B3FA0;}
+  .repcard-actions{display:flex;gap:8px;margin-top:9px;}
+  .minibtn{flex:1;border:0;border-radius:9px;padding:8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+  .minibtn.tindak{background:var(--lagoon);color:#fff;}
+  .minibtn.tindak:disabled{background:#DDE6E5;color:#9BB0AE;cursor:not-allowed;}
+
+  .wilayah-tabs{display:flex;gap:6px;margin-bottom:12px;}
+  .wilayah-tabs button{flex:1;background:var(--card);border:1px solid var(--line);color:var(--ink-soft);padding:9px 4px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13.5px;cursor:pointer;}
+  .wilayah-tabs button.active{background:var(--lagoon);color:#fff;border-color:var(--lagoon);}
+
+  .recap-grid{display:flex;gap:8px;margin-bottom:14px;}
+  .recap-item{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;}
+  .recap-item .num{font-family:'Space Mono',monospace;font-weight:700;font-size:19px;}
+  .recap-item .lbl{font-size:9px;color:var(--ink-soft);text-transform:uppercase;font-weight:700;letter-spacing:.4px;margin-top:2px;}
+
+  details.about summary{font-size:11.5px;color:var(--lagoon);font-weight:700;cursor:pointer;list-style:none;display:flex;align-items:center;gap:5px;}
+  details.about summary::-webkit-details-marker{display:none;}
+  details.about summary::before{content:"+";font-family:'Space Mono',monospace;}
+  details.about[open] summary::before{content:"–";}
+  .about-body{font-size:11.5px;color:var(--ink-soft);line-height:1.7;padding:10px 2px 0;}
+  .about-body b{color:var(--ink);}
+
+  footer{padding:6px 18px 4px;text-align:center;}
+  footer p{font-size:10.5px;color:var(--ink-soft);line-height:1.6;margin:4px 0;}
+
+  [data-view]{display:none;}
+  [data-view].visible{display:block;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">L</div>
+      <div class="brand-text">
+        <h1>LAPIS</h1>
+        <p>Desa Sedayulawas · Citizen Science</p>
+      </div>
+    </div>
+    <div class="roleswitch" role="tablist" aria-label="Pilih peran pengguna">
+      <button type="button" data-role="warga" class="active">Warga</button>
+      <button type="button" data-role="kasun">Kasun</button>
+      <button type="button" data-role="kades">Kades</button>
+    </div>
+  </div>
+
+  <main>
+
+    <!-- ============ WARGA ============ -->
+    <section data-view="warga-panel" class="visible" aria-label="Buat laporan">
+      <p class="eyebrow">Buat Laporan Baru</p>
+      <div class="capturecard">
+        <div class="capture-frame">
+          <div class="icon" id="captureIcon">📷</div>
+          <p id="captureText">Ketuk untuk memotret kondisi pesisir langsung dari kamera (tidak bisa unggah dari galeri lama)</p>
+        </div>
+        <div class="gpslock"><span class="dot"></span><span id="gpsText">Lokasi GPS terkunci otomatis: memuat...</span></div>
+        <div class="wilayah-picker">
+          <button type="button" data-wil="Sedayulawas" class="active">Sedayulawas</button>
+          <button type="button" data-wil="Wedung">Wedung</button>
+          <button type="button" data-wil="Ngesong">Ngesong</button>
+        </div>
+        <p class="sim-note">*Simulasi lokasi untuk demo — versi asli mengunci GPS otomatis via Geolocation API</p>
+      </div>
+    </section>
+
+    <section data-view="warga-panel" class="visible" aria-label="Indikator visual">
+      <p class="eyebrow">Indikator Pengamatan Visual</p>
+      <div class="card" id="indicatorCard">
+        <!-- indicators injected by JS -->
+        <div class="gaugebox">
+          <svg id="gaugePreview" viewBox="0 0 180 130"></svg>
+          <div class="gauge-caption">Perkiraan tingkat keparahan laporan Anda</div>
+        </div>
+        <button class="btn btn-primary" id="submitReportBtn" type="button" style="margin-top:8px;">Kirim Laporan</button>
+        <div class="toast" id="reportToast"></div>
+      </div>
+    </section>
+
+    <section data-view="warga-panel" class="visible" aria-label="Papan peringkat">
+      <p class="eyebrow">Papan Peringkat — Pahlawan Pesisir Bulan Ini</p>
+      <div class="card">
+        <div id="leaderboard"></div>
+      </div>
+    </section>
+
+    <!-- ============ KASUN ============ -->
+    <section data-view="kasun-panel" aria-label="Dasbor Kasun">
+      <p class="eyebrow">Dasbor Kepala Dusun</p>
+      <div class="wilayah-tabs" id="kasunWilayahTabs">
+        <button type="button" data-wil="Sedayulawas" class="active">Sedayulawas</button>
+        <button type="button" data-wil="Wedung">Wedung</button>
+        <button type="button" data-wil="Ngesong">Ngesong</button>
+      </div>
+      <div id="kasunWarning"></div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:10px;">Laporan Masuk di Wilayah Ini</div>
+        <div class="replist" id="kasunReportList"></div>
+      </div>
+    </section>
+
+    <!-- ============ KADES ============ -->
+    <section data-view="kades-panel" aria-label="Dasbor Kades">
+      <p class="eyebrow">Dasbor Utama — Kepala Desa</p>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="gaugebox">
+          <svg id="gaugeMaster" viewBox="0 0 180 130"></svg>
+          <div class="gauge-caption">Skor prioritas tertinggi aktif se-desa</div>
+        </div>
+      </div>
+      <div class="recap-grid" id="recapGrid"></div>
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:10px;">Seluruh Laporan (Diurutkan Prioritas)</div>
+        <div class="replist" id="kadesReportList"></div>
+      </div>
+    </section>
+
+    <details class="about">
+      <summary>Tentang prototipe ini</summary>
+      <div class="about-body">
+        Ini adalah <b>high-fidelity prototype</b> front-end LAPIS sesuai proposal STEAMPreneur SMK 2026. Kamera, kunci GPS, dan sinkronisasi data pada halaman ini <b>disimulasikan di browser</b> (JavaScript, tanpa server) agar juri bisa langsung mencoba tiga peran (Warga, Kasun, Kades) tanpa setup tambahan.
+        <br><br>
+        Pada versi produksi, foto akan diambil lewat <b>MediaDevices API</b>, lokasi dikunci otomatis lewat <b>Geolocation API</b>, dan seluruh data disinkronkan lintas peran lewat <b>Firebase Realtime Database</b>.
+        <br><br>
+        Rumus yang dipakai: <b>Skor Prioritas = Skor Indikator Tertinggi + (Jumlah Laporan di lokasi × 0,1)</b>.
+      </div>
+    </details>
+
+  </main>
+
+  <footer>
+    <p>LAPIS — Tim LAPIS, SMK Negeri 1 Brondong<br>Prototipe demo untuk STEAMPreneur SMK 2026 · Solusi Nyata Untuk Indonesia</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= INDICATOR DEFINITIONS ================= */
+  var INDICATORS = [
+    { key:'kekeruhan', name:'Kekeruhan Air', labels:[
+        'Air bening, terlihat dasar','Agak keruh, dasar masih samar','Keruh sedang, dasar tidak terlihat',
+        'Keruh pekat, jarak pandang pendek','Partikel lumpur melayang, sangat keruh'] },
+    { key:'sampah', name:'Sampah / Limbah', labels:[
+        'Nihil sampah','Sedikit sampah terlihat','Sampah tersebar di beberapa titik',
+        'Sampah cukup banyak mengambang','Banyak sampah plastik/limbah mengambang'] },
+    { key:'bau', name:'Bau', labels:[
+        'Aroma alami laut','Nyaris tidak berbau','Sedikit bau tidak sedap',
+        'Bau tidak sedap cukup menyengat','Bau busuk/kotoran menyengat'] },
+    { key:'warna', name:'Warna Air', labels:[
+        'Warna alami perairan','Sedikit berubah warna','Keruh kekuningan/kecokelatan',
+        'Cukup pekat, tidak wajar','Hitam/cokelat pekat/hijau keruh tidak wajar'] },
+    { key:'organisme', name:'Organisme Mati', labels:[
+        'Nihil organisme mati','1-2 ikan kecil mati terlihat','Beberapa ikan mati tersebar',
+        'Cukup banyak ikan mati mengambang','Banyak ikan/bangkai mengambang'] },
+    { key:'busa', name:'Busa / Minyak', labels:[
+        'Permukaan tenang','Sedikit riak/busa alami','Busa mulai terlihat di beberapa titik',
+        'Lapisan minyak tipis terlihat','Tertutup lapisan minyak & busa tebal'] }
+  ];
+
+  var WILAYAH = ['Sedayulawas','Wedung','Ngesong'];
+
+  /* ================= STATE ================= */
+  var currentValues = {}; // current slider values for warga form
+  INDICATORS.forEach(function(ind){ currentValues[ind.key] = 1; });
+  var selectedWilayah = 'Sedayulawas';
+
+  var reports = []; // {id, wilayah, values{}, maxScore, priorityScore, time, status}
+  var reportSeq = 1;
+  var myPoints = 40;
+
+  var leaderboardSeed = [
+    {name:'Pak Slamet (Nelayan)', poin:120},
+    {name:'Bu Rukayah', poin:95},
+    {name:'Nadia (Siswa)', poin:80},
+    {name:'Anda', poin:0, me:true},
+    {name:'Warga Anonim', poin:55}
+  ];
+
+  function seedReports(){
+    addReport('Ngesong', {kekeruhan:2, sampah:3, bau:2, warna:2, organisme:2, busa:5}, -2*3600000, 'baru');
+    addReport('Sedayulawas', {kekeruhan:3, sampah:4, bau:3, warna:3, organisme:1, busa:1}, -5*3600000, 'progress');
+    addReport('Wedung', {kekeruhan:1, sampah:2, bau:1, warna:1, organisme:1, busa:1}, -20*3600000, 'selesai');
+    addReport('Sedayulawas', {kekeruhan:2, sampah:2, bau:1, warna:1, organisme:1, busa:1}, -1*3600000, 'baru');
+  }
+
+  function countReportsAt(wilayah){
+    return reports.filter(function(r){ return r.wilayah === wilayah; }).length;
+  }
+
+  function addReport(wilayah, values, timeOffsetMs, status){
+    var maxScore = Math.max.apply(null, Object.keys(values).map(function(k){ return values[k]; }));
+    var countAtLoc = countReportsAt(wilayah) + 1;
+    var priorityScore = maxScore + countAtLoc * 0.1;
+    var rep = {
+      id: reportSeq++,
+      wilayah: wilayah,
+      values: values,
+      maxScore: maxScore,
+      priorityScore: priorityScore,
+      time: Date.now() + (timeOffsetMs||0),
+      status: status || 'baru'
+    };
+    reports.push(rep);
+    return rep;
+  }
+
+  /* ================= GAUGE (SVG semi-circle) ================= */
+  function buildGauge(svgEl, max){
+    svgEl.innerHTML = '';
+    var cx=90, cy=94, r=76;
+    var bands = [
+      {from:0, to:0.4, color:'#3AA655'},
+      {from:0.4, to:0.7, color:'#F4A300'},
+      {from:0.7, to:1, color:'#D64550'}
+    ];
+    bands.forEach(function(b){
+      var a1 = Math.PI - b.from*Math.PI;
+      var a2 = Math.PI - b.to*Math.PI;
+      var x1 = cx + r*Math.cos(a1), y1 = cy - r*Math.sin(a1);
+      var x2 = cx + r*Math.cos(a2), y2 = cy - r*Math.sin(a2);
+      var path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d', 'M'+x1+','+y1+' A'+r+','+r+' 0 0 1 '+x2+','+y2);
+      path.setAttribute('stroke', b.color);
+      path.setAttribute('stroke-width', '14');
+      path.setAttribute('fill','none');
+      path.setAttribute('stroke-linecap','butt');
+      svgEl.appendChild(path);
+    });
+    var needle = document.createElementNS('http://www.w3.org/2000/svg','line');
+    needle.setAttribute('id', svgEl.id + '_needle');
+    needle.setAttribute('x1', cx); needle.setAttribute('y1', cy);
+    needle.setAttribute('x2', cx); needle.setAttribute('y2', cy - r + 12);
+    needle.setAttribute('stroke', '#16302F');
+    needle.setAttribute('stroke-width', '4');
+    needle.setAttribute('stroke-linecap','round');
+    needle.style.transformOrigin = cx+'px '+cy+'px';
+    needle.style.transition = 'transform .5s ease';
+    svgEl.appendChild(needle);
+    var hub = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    hub.setAttribute('cx', cx); hub.setAttribute('cy', cy); hub.setAttribute('r', 6);
+    hub.setAttribute('fill', '#16302F');
+    svgEl.appendChild(hub);
+    var valText = document.createElementNS('http://www.w3.org/2000/svg','text');
+    valText.setAttribute('id', svgEl.id + '_val');
+    valText.setAttribute('x', cx); valText.setAttribute('y', cy + 26);
+    valText.setAttribute('text-anchor','middle');
+    valText.setAttribute('font-family',"'Space Mono',monospace");
+    valText.setAttribute('font-weight','700');
+    valText.setAttribute('font-size','22');
+    valText.setAttribute('fill','#16302F');
+    valText.textContent = '0.0';
+    svgEl.appendChild(valText);
+  }
+  function setGauge(svgEl, value, max){
+    var frac = Math.max(0, Math.min(1, value / max));
+    var angleDeg = frac * 180; // 0 = pointing left(-90 from vertical), 180 = pointing right
+    var needle = document.getElementById(svgEl.id + '_needle');
+    if (needle) needle.style.transform = 'rotate(' + (angleDeg - 90) + 'deg)';
+    var valText = document.getElementById(svgEl.id + '_val');
+    if (valText) valText.textContent = value.toFixed(1);
+  }
+
+  var gaugePreviewSvg = document.getElementById('gaugePreview');
+  var gaugeMasterSvg = document.getElementById('gaugeMaster');
+  buildGauge(gaugePreviewSvg, 5);
+  buildGauge(gaugeMasterSvg, 6);
+
+  /* ================= RENDER: INDICATOR SLIDERS ================= */
+  var indicatorCard = document.getElementById('indicatorCard');
+  var gaugeBoxEl = indicatorCard.querySelector('.gaugebox');
+  var indicatorsWrap = document.createElement('div');
+  INDICATORS.forEach(function(ind){
+    var wrap = document.createElement('div');
+    wrap.className = 'indicator';
+    wrap.innerHTML =
+      '<div class="indicator-head"><b>'+ind.name+'</b><span id="val_'+ind.key+'">1</span></div>'+
+      '<input type="range" min="1" max="5" step="1" value="1" id="slider_'+ind.key+'">'+
+      '<div class="indicator-label" id="label_'+ind.key+'">'+ind.labels[0]+'</div>';
+    indicatorsWrap.appendChild(wrap);
+  });
+  indicatorCard.insertBefore(indicatorsWrap, gaugeBoxEl);
+
+  function updatePreviewGauge(){
+    var vals = INDICATORS.map(function(ind){ return currentValues[ind.key]; });
+    var maxV = Math.max.apply(null, vals);
+    setGauge(gaugePreviewSvg, maxV, 5);
+  }
+
+  INDICATORS.forEach(function(ind){
+    var slider = document.getElementById('slider_'+ind.key);
+    slider.addEventListener('input', function(){
+      var v = parseInt(slider.value, 10);
+      currentValues[ind.key] = v;
+      document.getElementById('val_'+ind.key).textContent = v;
+      document.getElementById('label_'+ind.key).textContent = ind.labels[v-1];
+      updatePreviewGauge();
+    });
+  });
+
+  /* ================= WILAYAH PICKER (WARGA) ================= */
+  document.querySelectorAll('.wilayah-picker button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.wilayah-picker button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      selectedWilayah = btn.getAttribute('data-wil');
+      renderGpsText();
+    });
+  });
+  var FAKE_COORDS = {
+    'Sedayulawas': '-6.8781, 112.2701',
+    'Wedung': '-6.8695, 112.2569',
+    'Ngesong': '-6.8890, 112.2822'
+  };
+  function renderGpsText(){
+    document.getElementById('gpsText').textContent = 'GPS terkunci: ' + selectedWilayah + ' (' + FAKE_COORDS[selectedWilayah] + ')';
+  }
+  renderGpsText();
+
+  document.querySelector('.capture-frame').addEventListener('click', function(){
+    var icon = document.getElementById('captureIcon');
+    var txt = document.getElementById('captureText');
+    icon.textContent = '✅';
+    txt.textContent = 'Foto berhasil diambil langsung dari kamera — terkunci, tidak bisa diganti dari galeri.';
+  });
+
+  /* ================= SUBMIT REPORT ================= */
+  document.getElementById('submitReportBtn').addEventListener('click', function(){
+    var values = {};
+    INDICATORS.forEach(function(ind){ values[ind.key] = currentValues[ind.key]; });
+    var rep = addReport(selectedWilayah, values, 0, 'baru');
+    var earned = 10 + Math.round(rep.maxScore * 2);
+    myPoints += earned;
+    leaderboardSeed.forEach(function(p){ if (p.me) p.poin = myPoints; });
+
+    var toast = document.getElementById('reportToast');
+    toast.innerHTML = '✓ Laporan terkirim dari <b>'+selectedWilayah+'</b>. Skor keparahan: <b>'+rep.maxScore.toFixed(1)+'</b>. Anda mendapat <b>+'+earned+' poin</b> (total '+myPoints+').';
+    toast.classList.add('show');
+
+    // reset sliders
+    INDICATORS.forEach(function(ind){
+      currentValues[ind.key] = 1;
+      document.getElementById('slider_'+ind.key).value = 1;
+      document.getElementById('val_'+ind.key).textContent = 1;
+      document.getElementById('label_'+ind.key).textContent = ind.labels[0];
+    });
+    updatePreviewGauge();
+    renderLeaderboard();
+    renderKasun();
+    renderKades();
+  });
+
+  /* ================= LEADERBOARD ================= */
+  function renderLeaderboard(){
+    var sorted = leaderboardSeed.slice().sort(function(a,b){ return b.poin - a.poin; });
+    var el = document.getElementById('leaderboard');
+    el.innerHTML = '';
+    sorted.forEach(function(p, i){
+      var row = document.createElement('div');
+      row.className = 'lbrow';
+      row.innerHTML = '<span class="lbrank">#'+(i+1)+'</span><span class="lbname'+(p.me?' me':'')+'">'+p.name+'</span><span class="lbpoin">'+p.poin+' poin</span>';
+      el.appendChild(row);
+    });
+  }
+
+  /* ================= KASUN VIEW ================= */
+  var kasunWilayah = 'Sedayulawas';
+  document.querySelectorAll('#kasunWilayahTabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('#kasunWilayahTabs button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      kasunWilayah = btn.getAttribute('data-wil');
+      renderKasun();
+    });
+  });
+
+  function scoreColor(score){
+    if (score >= 4) return '#D64550';
+    if (score >= 2.5) return '#F4A300';
+    return '#3AA655';
+  }
+  function fmtTime(ts){
+    var diffMin = Math.round((Date.now() - ts) / 60000);
+    if (diffMin < 60) return diffMin + ' menit lalu';
+    var diffH = Math.round(diffMin/60);
+    if (diffH < 24) return diffH + ' jam lalu';
+    return Math.round(diffH/24) + ' hari lalu';
+  }
+  function summaryText(rep){
+    var top = INDICATORS.slice().sort(function(a,b){ return rep.values[b.key]-rep.values[a.key]; })[0];
+    return 'Indikator tertinggi: ' + top.name + ' — "' + top.labels[rep.values[top.key]-1] + '"';
+  }
+
+  function renderKasun(){
+    var list = reports.filter(function(r){ return r.wilayah === kasunWilayah; })
+                       .sort(function(a,b){ return b.priorityScore - a.priorityScore; });
+    var warnEl = document.getElementById('kasunWarning');
+    var hasUrgent = list.some(function(r){ return r.status === 'baru' && r.maxScore >= 4; });
+    warnEl.innerHTML = hasUrgent ? '<div class="warning-banner"><span class="ic">🚨</span><div><b>Early Warning — Laporan Prioritas Tinggi</b><p>Ada laporan dengan tingkat keparahan tinggi di '+kasunWilayah+'. Segera koordinasikan gotong royong.</p></div></div>' : '';
+
+    var container = document.getElementById('kasunReportList');
+    container.innerHTML = '';
+    if (list.length === 0){
+      container.innerHTML = '<div class="empty-note" style="text-align:center;color:var(--ink-soft);font-size:12px;padding:10px 0;">Belum ada laporan di wilayah ini.</div>';
+      return;
+    }
+    list.forEach(function(rep){
+      var card = document.createElement('div');
+      card.className = 'repcard';
+      card.innerHTML =
+        '<div class="repcard-top"><span class="loc">Laporan #'+rep.id+' · '+rep.wilayah+'</span>'+
+        '<span class="scorepill" style="background:'+scoreColor(rep.maxScore)+'">'+rep.priorityScore.toFixed(1)+'</span></div>'+
+        '<div class="time" style="margin-bottom:6px;">'+fmtTime(rep.time)+'</div>'+
+        '<div class="repcard-sum">'+summaryText(rep)+'</div>'+
+        '<span class="statuspill '+statusClass(rep.status)+'">'+statusLabel(rep.status)+'</span>'+
+        '<div class="repcard-actions"><button class="minibtn tindak" data-repid="'+rep.id+'" '+(rep.status!=='baru'?'disabled':'')+'>Tandai Ditindaklanjuti</button></div>';
+      container.appendChild(card);
+    });
+    container.querySelectorAll('.minibtn.tindak').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = parseInt(btn.getAttribute('data-repid'),10);
+        var rep = reports.find(function(r){ return r.id === id; });
+        if (rep){ rep.status = 'progress'; }
+        renderKasun(); renderKades();
+      });
+    });
+  }
+
+  function statusClass(s){ return s==='baru'?'baru': s==='progress'?'progress': s==='eskalasi'?'eskalasi':'selesai'; }
+  function statusLabel(s){ return s==='baru'?'Baru masuk': s==='progress'?'Sedang ditindaklanjuti': s==='eskalasi'?'Dieskalasi ke DLH':'Selesai'; }
+
+  /* ================= KADES VIEW ================= */
+  function renderKades(){
+    var active = reports.filter(function(r){ return r.status !== 'selesai'; });
+    var highest = active.reduce(function(m,r){ return r.priorityScore > m ? r.priorityScore : m; }, 0);
+    setGauge(gaugeMasterSvg, highest, 6);
+
+    var recap = document.getElementById('recapGrid');
+    recap.innerHTML = '';
+    WILAYAH.forEach(function(w){
+      var count = reports.filter(function(r){ return r.wilayah === w; }).length;
+      var item = document.createElement('div');
+      item.className = 'recap-item';
+      item.innerHTML = '<div class="num">'+count+'</div><div class="lbl">'+w+'</div>';
+      recap.appendChild(item);
+    });
+
+    var sorted = reports.slice().sort(function(a,b){ return b.priorityScore - a.priorityScore; });
+    var container = document.getElementById('kadesReportList');
+    container.innerHTML = '';
+    sorted.forEach(function(rep){
+      var canEscalate = rep.maxScore >= 4.5 && rep.status !== 'eskalasi' && rep.status !== 'selesai';
+      var card = document.createElement('div');
+      card.className = 'repcard';
+      card.innerHTML =
+        '<div class="repcard-top"><span class="loc">Laporan #'+rep.id+' · '+rep.wilayah+'</span>'+
+        '<span class="scorepill" style="background:'+scoreColor(rep.maxScore)+'">'+rep.priorityScore.toFixed(1)+'</span></div>'+
+        '<div class="time" style="margin-bottom:6px;">'+fmtTime(rep.time)+'</div>'+
+        '<div class="repcard-sum">'+summaryText(rep)+'</div>'+
+        '<span class="statuspill '+statusClass(rep.status)+'">'+statusLabel(rep.status)+'</span>'+
+        '<div class="repcard-actions"><button class="minibtn tindak eskalasi-btn" data-repid="'+rep.id+'" '+(canEscalate?'':'disabled')+' style="background:'+(canEscalate?'#D64550':'')+'">'+(rep.status==='eskalasi' ? 'Sudah Dieskalasi ✓' : 'Eskalasi ke DLH Kabupaten')+'</button></div>';
+      container.appendChild(card);
+    });
+    container.querySelectorAll('.eskalasi-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = parseInt(btn.getAttribute('data-repid'),10);
+        var rep = reports.find(function(r){ return r.id === id; });
+        if (rep){ rep.status = 'eskalasi'; }
+        renderKades(); renderKasun();
+      });
+    });
+  }
+
+  /* ================= ROLE SWITCH ================= */
+  function setRole(r){
+    document.querySelectorAll('.roleswitch button').forEach(function(b){
+      b.classList.toggle('active', b.getAttribute('data-role') === r);
+    });
+    document.querySelectorAll('[data-view="warga-panel"]').forEach(function(el){ el.classList.toggle('visible', r === 'warga'); });
+    document.querySelector('[data-view="kasun-panel"]').classList.toggle('visible', r === 'kasun');
+    document.querySelector('[data-view="kades-panel"]').classList.toggle('visible', r === 'kades');
+  }
+  document.querySelectorAll('.roleswitch button').forEach(function(b){
+    b.addEventListener('click', function(){ setRole(b.getAttribute('data-role')); });
+  });
+
+  /* ================= INIT ================= */
+  seedReports();
+  updatePreviewGauge();
+  renderLeaderboard();
+  renderKasun();
+  renderKades();
+
+})();
+</script>
+</body>
+</html>
