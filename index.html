@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>LAPIS — Monitoring Limbah Pesisir Sedayulawas</title>
+<link rel="icon" type="image/png" href="images/iconlapis.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Barlow+Condensed:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -36,25 +37,24 @@
   a{color:inherit;}
 
   /* ---------- TOPBAR ---------- */
-  .topbar{position:sticky;top:0;z-index:20;background:var(--lagoon);color:#fff;padding:16px 18px 14px;border-bottom:3px solid var(--leaf);}
+  .topbar{position:sticky;top:0;z-index:20;background:#fff;padding:14px 18px 12px;border-bottom:3px solid var(--leaf);box-shadow:0 2px 14px rgba(22,59,92,.1);}
   .brand{display:flex;align-items:center;gap:9px;}
-  .brand-mark{
-    width:36px;height:36px;border-radius:9px;
-    background:linear-gradient(155deg,var(--ocean),var(--leaf));
-    display:flex;align-items:center;justify-content:center;
-    font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;color:#fff;
-    box-shadow:0 3px 0 rgba(0,0,0,.22);
-  }
-  .brand-text h1{margin:0;font-size:20px;letter-spacing:.3px;font-weight:800;}
-  .brand-text p{margin:0;font-size:10.5px;color:#9FC6C2;letter-spacing:.4px;text-transform:uppercase;font-family:'Space Mono',monospace;}
+  .brand-icon{display:block;width:66px;height:66px;object-fit:contain;flex-shrink:0;}
+  .brand-header{display:block;height:66px;width:auto;max-width:100%;}
 
-  .roleswitch{display:flex;gap:4px;margin-top:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:4px;}
-  .roleswitch button{flex:1;padding:9px 4px;border:0;border-radius:9px;background:transparent;color:#AFCFCB;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:.18s;}
-  .roleswitch button.active{background:var(--leaf);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2);}
+  .roleswitch{display:flex;gap:4px;margin-top:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:4px;}
+  .roleswitch button{flex:1;padding:9px 4px;border:0;border-radius:9px;background:transparent;color:var(--ink-soft);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:.18s;}
+  .roleswitch button.active{background:var(--leaf);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.15);}
 
   main{padding:18px;}
   section{margin-bottom:20px;}
   .eyebrow{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px 2px;font-weight:700;}
+
+  /* ---------- CTA HERO ---------- */
+  .cta-hero{background:linear-gradient(135deg,var(--lagoon),var(--ocean));border-radius:var(--radius);padding:18px 16px;margin-bottom:16px;position:relative;overflow:hidden;}
+  .cta-hero::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 100% 0%,rgba(63,167,107,.35),transparent 60%);}
+  .cta-hero h2{position:relative;margin:0 0 6px;color:#fff;font-size:22px;line-height:1.15;letter-spacing:.2px;}
+  .cta-hero p{position:relative;margin:0;color:#CFE6E2;font-size:12px;line-height:1.5;}
 
   .card{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--line);}
 
@@ -69,11 +69,11 @@
 
   /* ---------- WARGA: CAPTURE MOCK ---------- */
   .capturecard{background:var(--lagoon);border-radius:var(--radius);padding:16px;color:#fff;position:relative;overflow:hidden;}
-  .capturecard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(244,163,0,.18),transparent 55%);}
+  .capturecard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 90% 0%,rgba(244,163,0,.18),transparent 55%);pointer-events:none;}
   .capture-frame{
     position:relative;border:2px dashed rgba(255,255,255,.35);border-radius:12px;
     height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-bottom:12px;
-    background:rgba(255,255,255,.04);
+    background:rgba(255,255,255,.04);cursor:pointer;
   }
   .capture-frame .icon{font-size:28px;}
   .capture-frame p{margin:0;font-size:11px;color:#B9D6D2;text-align:center;padding:0 20px;}
@@ -87,6 +87,21 @@
   }
   .wilayah-picker button.active{background:var(--leaf);color:#fff;border-color:var(--leaf);}
   .sim-note{font-size:9.5px;color:#7FA29E;margin-top:8px;text-align:center;}
+
+  /* ---------- CAMERA LIVE STATES ---------- */
+  .capture-frame.streaming,.capture-frame.captured{height:220px;padding:0;overflow:hidden;cursor:default;}
+  .capture-frame video,.capture-frame img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:none;}
+  .capture-frame.streaming video{display:block;}
+  .capture-frame.captured img{display:block;}
+  .capture-frame.streaming .icon,.capture-frame.streaming p,
+  .capture-frame.captured .icon,.capture-frame.captured p{display:none;}
+  .capture-controls{display:none;gap:8px;margin-bottom:12px;}
+  .capture-controls.show{display:flex;}
+  .ctrl-btn{flex:1;border:0;border-radius:10px;padding:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:14px;cursor:pointer;background:var(--leaf);color:#fff;}
+  .ctrl-btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);color:#fff;}
+  .camera-error{background:rgba(214,69,80,.2);border:1px solid rgba(214,69,80,.45);color:#FFD9D9;border-radius:10px;padding:8px 10px;font-size:11px;line-height:1.5;margin-bottom:10px;display:none;}
+  .camera-error.show{display:block;}
+  #submitReportBtn:disabled{background:#CBD8D5;color:#8AA09C;box-shadow:none;cursor:not-allowed;}
 
   /* ---------- INDICATOR SLIDERS ---------- */
   .indicator{margin-bottom:16px;}
@@ -122,6 +137,14 @@
   .lbname{flex:1;font-size:13px;font-weight:600;}
   .lbname.me{color:var(--lagoon);}
   .lbpoin{font-family:'Space Mono',monospace;font-weight:700;font-size:12.5px;color:var(--leaf);}
+  .lbbadge{font-size:14px;margin-right:2px;}
+
+  /* ---------- MY BADGE CARD ---------- */
+  .mybadge-card{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--lagoon),var(--lagoon-2));border-radius:14px;padding:12px 14px;margin-bottom:12px;color:#fff;}
+  .mybadge-icon{font-size:32px;line-height:1;flex-shrink:0;}
+  .mybadge-info b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:800;letter-spacing:.2px;}
+  .mybadge-info span{display:block;font-size:11px;color:#B9D6D2;margin-top:1px;}
+  .mybadge-info .next{font-size:10px;color:#8FE3A6;margin-top:3px;font-family:'Space Mono',monospace;}
 
   /* ---------- REPORT LIST ---------- */
   .warning-banner{
@@ -177,11 +200,8 @@
 
   <div class="topbar">
     <div class="brand">
-      <div class="brand-mark">L</div>
-      <div class="brand-text">
-        <h1>LAPIS</h1>
-        <p>Desa Sedayulawas · Citizen Science</p>
-      </div>
+      <img class="brand-icon" src="images/iconlapis.png" alt="Icon LAPIS">
+      <img class="brand-header" src="images/header.png" alt="LAPIS — Sistem Monitoring Limbah Pesisir Berbasis Citizen Science Untuk Desa Sedayulawas">
     </div>
     <div class="roleswitch" role="tablist" aria-label="Pilih peran pengguna">
       <button type="button" data-role="warga" class="active">Warga</button>
@@ -194,11 +214,26 @@
 
     <!-- ============ WARGA ============ -->
     <section data-view="warga-panel" class="visible" aria-label="Buat laporan">
+      <div class="cta-hero">
+        <h2>Laporkan sampah atau pencemaran di sekitarmu!</h2>
+        <p>Bantu jaga pesisir Sedayulawas — foto langsung dari kamera, laporanmu langsung masuk ke Kasun & Kades.</p>
+      </div>
       <p class="eyebrow">Buat Laporan Baru</p>
       <div class="capturecard">
-        <div class="capture-frame">
+        <div class="capture-frame" id="captureFrame">
           <div class="icon" id="captureIcon">📷</div>
-          <p id="captureText">Ketuk untuk memotret kondisi pesisir langsung dari kamera (tidak bisa unggah dari galeri lama)</p>
+          <p id="captureText">Ketuk untuk mengaktifkan kamera dan memotret kondisi pesisir langsung (tidak bisa unggah dari galeri)</p>
+          <video id="cameraVideo" playsinline autoplay muted></video>
+          <img id="capturedPhotoImg" alt="Foto laporan">
+        </div>
+        <canvas id="captureCanvas" style="display:none;"></canvas>
+        <p class="camera-error" id="cameraError"></p>
+        <div class="capture-controls" id="captureControls">
+          <button type="button" class="ctrl-btn" id="shotBtn">📸 Jepret</button>
+          <button type="button" class="ctrl-btn ghost" id="cancelCamBtn">Batal</button>
+        </div>
+        <div class="capture-controls" id="retakeControls">
+          <button type="button" class="ctrl-btn ghost" id="retakeBtn">🔄 Ambil Ulang</button>
         </div>
         <div class="gpslock"><span class="dot"></span><span id="gpsText">Lokasi GPS terkunci otomatis: memuat...</span></div>
         <div class="wilayah-picker">
@@ -225,6 +260,7 @@
 
     <section data-view="warga-panel" class="visible" aria-label="Papan peringkat">
       <p class="eyebrow">Papan Peringkat — Pahlawan Pesisir Bulan Ini</p>
+      <div class="mybadge-card" id="myBadgeCard"></div>
       <div class="card">
         <div id="leaderboard"></div>
       </div>
@@ -336,7 +372,7 @@
     return reports.filter(function(r){ return r.wilayah === wilayah; }).length;
   }
 
-  function addReport(wilayah, values, timeOffsetMs, status){
+  function addReport(wilayah, values, timeOffsetMs, status, photo){
     var maxScore = Math.max.apply(null, Object.keys(values).map(function(k){ return values[k]; }));
     var countAtLoc = countReportsAt(wilayah) + 1;
     var priorityScore = maxScore + countAtLoc * 0.1;
@@ -347,10 +383,47 @@
       maxScore: maxScore,
       priorityScore: priorityScore,
       time: Date.now() + (timeOffsetMs||0),
-      status: status || 'baru'
+      status: status || 'baru',
+      photo: photo || null
     };
     reports.push(rep);
     return rep;
+  }
+
+  /* ================= PERSISTENCE (localStorage) ================= */
+  var STORAGE_KEY = 'lapis_reports_v1';
+
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        reports: reports,
+        reportSeq: reportSeq,
+        myPoints: myPoints,
+        leaderboardSeed: leaderboardSeed
+      }));
+      return true;
+    } catch(e){
+      // localStorage penuh (foto base64 lumayan berat) atau mode private browser
+      console.warn('LAPIS: gagal menyimpan ke localStorage', e);
+      return false;
+    }
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      var data = JSON.parse(raw);
+      if (!data || !Array.isArray(data.reports)) return false;
+      reports = data.reports;
+      reportSeq = data.reportSeq || (reports.length + 1);
+      if (typeof data.myPoints === 'number') myPoints = data.myPoints;
+      if (Array.isArray(data.leaderboardSeed)) leaderboardSeed = data.leaderboardSeed;
+      return true;
+    } catch(e){
+      console.warn('LAPIS: gagal memuat dari localStorage', e);
+      return false;
+    }
   }
 
   /* ================= GAUGE (SVG semi-circle) ================= */
@@ -465,24 +538,127 @@
   }
   renderGpsText();
 
-  document.querySelector('.capture-frame').addEventListener('click', function(){
-    var icon = document.getElementById('captureIcon');
-    var txt = document.getElementById('captureText');
-    icon.textContent = '✅';
-    txt.textContent = 'Foto berhasil diambil langsung dari kamera — terkunci, tidak bisa diganti dari galeri.';
+  /* ================= KAMERA LIVE ================= */
+  var cameraStream = null;
+  var capturedPhotoData = null; // dataURL base64
+
+  var captureFrame = document.getElementById('captureFrame');
+  var captureIcon = document.getElementById('captureIcon');
+  var captureText = document.getElementById('captureText');
+  var cameraVideo = document.getElementById('cameraVideo');
+  var capturedPhotoImg = document.getElementById('capturedPhotoImg');
+  var captureCanvas = document.getElementById('captureCanvas');
+  var captureControls = document.getElementById('captureControls');
+  var retakeControls = document.getElementById('retakeControls');
+  var cameraError = document.getElementById('cameraError');
+  var shotBtn = document.getElementById('shotBtn');
+  var cancelCamBtn = document.getElementById('cancelCamBtn');
+  var retakeBtn = document.getElementById('retakeBtn');
+  var submitReportBtn = document.getElementById('submitReportBtn');
+
+  function showCameraError(msg){
+    cameraError.textContent = msg;
+    cameraError.classList.add('show');
+  }
+  function hideCameraError(){ cameraError.classList.remove('show'); }
+
+  function resetCaptureUI(){
+    captureFrame.classList.remove('streaming','captured');
+    captureControls.classList.remove('show');
+    retakeControls.classList.remove('show');
+    captureIcon.textContent = '📷';
+    captureText.textContent = 'Ketuk untuk mengaktifkan kamera dan memotret kondisi pesisir langsung (tidak bisa unggah dari galeri)';
+  }
+
+  function updateSubmitState(){
+    submitReportBtn.disabled = !capturedPhotoData;
+  }
+
+  function stopCamera(){
+    if (cameraStream){
+      cameraStream.getTracks().forEach(function(t){ t.stop(); });
+      cameraStream = null;
+    }
+  }
+
+  function startCamera(){
+    hideCameraError();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showCameraError('Browser ini tidak mendukung akses kamera. Pastikan situs diakses lewat HTTPS dan pakai browser modern (Chrome/Safari terbaru).');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video:{ facingMode:'environment' }, audio:false })
+      .then(function(stream){
+        cameraStream = stream;
+        cameraVideo.srcObject = stream;
+        captureFrame.classList.remove('captured');
+        captureFrame.classList.add('streaming');
+        captureControls.classList.add('show');
+        retakeControls.classList.remove('show');
+      })
+      .catch(function(err){
+        var msg = 'Tidak bisa mengakses kamera.';
+        if (err && err.name === 'NotAllowedError') msg = 'Izin kamera ditolak. Aktifkan izin kamera untuk situs ini lewat pengaturan browser, lalu ketuk lagi.';
+        else if (err && err.name === 'NotFoundError') msg = 'Kamera tidak ditemukan di perangkat ini.';
+        else if (err && err.name === 'NotReadableError') msg = 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi lain lalu coba lagi.';
+        showCameraError(msg);
+      });
+  }
+
+  function takeShot(){
+    var w = cameraVideo.videoWidth, h = cameraVideo.videoHeight;
+    if (!w || !h) return;
+    // batasi lebar maksimum 800px biar ukuran base64 kecil & aman dari kuota localStorage
+    var MAX_W = 800;
+    var scale = w > MAX_W ? MAX_W / w : 1;
+    captureCanvas.width = Math.round(w * scale);
+    captureCanvas.height = Math.round(h * scale);
+    captureCanvas.getContext('2d').drawImage(cameraVideo, 0, 0, captureCanvas.width, captureCanvas.height);
+    capturedPhotoData = captureCanvas.toDataURL('image/jpeg', 0.7);
+    stopCamera();
+    captureFrame.classList.remove('streaming');
+    captureFrame.classList.add('captured');
+    capturedPhotoImg.src = capturedPhotoData;
+    captureControls.classList.remove('show');
+    retakeControls.classList.add('show');
+    updateSubmitState();
+  }
+
+  captureFrame.addEventListener('click', function(){
+    if (capturedPhotoData || cameraStream) return; // sudah ada foto/lagi streaming, pakai tombol kontrol
+    startCamera();
+  });
+  shotBtn.addEventListener('click', function(e){ e.stopPropagation(); takeShot(); });
+  cancelCamBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    stopCamera();
+    resetCaptureUI();
+  });
+  retakeBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    capturedPhotoData = null;
+    resetCaptureUI();
+    updateSubmitState();
+    startCamera();
   });
 
   /* ================= SUBMIT REPORT ================= */
-  document.getElementById('submitReportBtn').addEventListener('click', function(){
+  submitReportBtn.addEventListener('click', function(){
+    if (!capturedPhotoData){
+      showCameraError('Ambil foto langsung dari kamera dulu sebelum kirim laporan.');
+      return;
+    }
     var values = {};
     INDICATORS.forEach(function(ind){ values[ind.key] = currentValues[ind.key]; });
-    var rep = addReport(selectedWilayah, values, 0, 'baru');
+    var rep = addReport(selectedWilayah, values, 0, 'baru', capturedPhotoData);
     var earned = 10 + Math.round(rep.maxScore * 2);
     myPoints += earned;
     leaderboardSeed.forEach(function(p){ if (p.me) p.poin = myPoints; });
+    var saved = saveState();
 
     var toast = document.getElementById('reportToast');
-    toast.innerHTML = '✓ Laporan terkirim dari <b>'+selectedWilayah+'</b>. Skor keparahan: <b>'+rep.maxScore.toFixed(1)+'</b>. Anda mendapat <b>+'+earned+' poin</b> (total '+myPoints+').';
+    toast.innerHTML = '✓ Laporan terkirim dari <b>'+selectedWilayah+'</b>. Skor keparahan: <b>'+rep.maxScore.toFixed(1)+'</b>. Anda mendapat <b>+'+earned+' poin</b> (total '+myPoints+').' +
+      (saved ? '' : '<br><span style="color:#B5442E;">⚠ Data tidak tersimpan permanen di perangkat ini (penyimpanan browser penuh/private mode) — akan hilang saat reload.</span>');
     toast.classList.add('show');
 
     // reset sliders
@@ -492,11 +668,45 @@
       document.getElementById('val_'+ind.key).textContent = 1;
       document.getElementById('label_'+ind.key).textContent = ind.labels[0];
     });
+    // reset kamera untuk laporan berikutnya
+    capturedPhotoData = null;
+    resetCaptureUI();
+    updateSubmitState();
     updatePreviewGauge();
     renderLeaderboard();
     renderKasun();
     renderKades();
   });
+
+  /* ================= BADGE / TIER PAHLAWAN PESISIR ================= */
+  var TIERS = [
+    { min:150, key:'emas',    icon:'🥇', label:'Pahlawan Pesisir Emas' },
+    { min:100, key:'perak',   icon:'🥈', label:'Pahlawan Pesisir Perak' },
+    { min:50,  key:'perunggu',icon:'🥉', label:'Pahlawan Pesisir Perunggu' },
+    { min:0,   key:'pemula',  icon:'🌱', label:'Pemula Pesisir' }
+  ];
+  function getTier(poin){
+    for (var i=0;i<TIERS.length;i++){ if (poin >= TIERS[i].min) return TIERS[i]; }
+    return TIERS[TIERS.length-1];
+  }
+  function nextTierText(poin){
+    var current = getTier(poin);
+    var idx = TIERS.indexOf(current);
+    if (idx <= 0) return 'Level tertinggi tercapai! 🎉';
+    var next = TIERS[idx-1];
+    return (next.min - poin) + ' poin lagi menuju ' + next.label;
+  }
+  function renderMyBadge(){
+    var tier = getTier(myPoints);
+    var card = document.getElementById('myBadgeCard');
+    card.innerHTML =
+      '<div class="mybadge-icon">'+tier.icon+'</div>'+
+      '<div class="mybadge-info">'+
+        '<b>'+tier.label+'</b>'+
+        '<span>'+myPoints+' poin terkumpul</span>'+
+        '<span class="next">'+nextTierText(myPoints)+'</span>'+
+      '</div>';
+  }
 
   /* ================= LEADERBOARD ================= */
   function renderLeaderboard(){
@@ -505,10 +715,12 @@
     el.innerHTML = '';
     sorted.forEach(function(p, i){
       var row = document.createElement('div');
+      var tier = getTier(p.poin);
       row.className = 'lbrow';
-      row.innerHTML = '<span class="lbrank">#'+(i+1)+'</span><span class="lbname'+(p.me?' me':'')+'">'+p.name+'</span><span class="lbpoin">'+p.poin+' poin</span>';
+      row.innerHTML = '<span class="lbrank">#'+(i+1)+'</span><span class="lbbadge" title="'+tier.label+'">'+tier.icon+'</span><span class="lbname'+(p.me?' me':'')+'">'+p.name+'</span><span class="lbpoin">'+p.poin+' poin</span>';
       el.appendChild(row);
     });
+    renderMyBadge();
   }
 
   /* ================= KASUN VIEW ================= */
@@ -559,6 +771,7 @@
         '<div class="repcard-top"><span class="loc">Laporan #'+rep.id+' · '+rep.wilayah+'</span>'+
         '<span class="scorepill" style="background:'+scoreColor(rep.maxScore)+'">'+rep.priorityScore.toFixed(1)+'</span></div>'+
         '<div class="time" style="margin-bottom:6px;">'+fmtTime(rep.time)+'</div>'+
+        (rep.photo ? '<img src="'+rep.photo+'" alt="Foto laporan #'+rep.id+'" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-bottom:8px;">' : '')+
         '<div class="repcard-sum">'+summaryText(rep)+'</div>'+
         '<span class="statuspill '+statusClass(rep.status)+'">'+statusLabel(rep.status)+'</span>'+
         '<div class="repcard-actions"><button class="minibtn tindak" data-repid="'+rep.id+'" '+(rep.status!=='baru'?'disabled':'')+'>Tandai Ditindaklanjuti</button></div>';
@@ -569,6 +782,7 @@
         var id = parseInt(btn.getAttribute('data-repid'),10);
         var rep = reports.find(function(r){ return r.id === id; });
         if (rep){ rep.status = 'progress'; }
+        saveState();
         renderKasun(); renderKades();
       });
     });
@@ -604,6 +818,7 @@
         '<div class="repcard-top"><span class="loc">Laporan #'+rep.id+' · '+rep.wilayah+'</span>'+
         '<span class="scorepill" style="background:'+scoreColor(rep.maxScore)+'">'+rep.priorityScore.toFixed(1)+'</span></div>'+
         '<div class="time" style="margin-bottom:6px;">'+fmtTime(rep.time)+'</div>'+
+        (rep.photo ? '<img src="'+rep.photo+'" alt="Foto laporan #'+rep.id+'" style="width:100%;max-height:150px;object-fit:cover;border-radius:9px;margin-bottom:8px;">' : '')+
         '<div class="repcard-sum">'+summaryText(rep)+'</div>'+
         '<span class="statuspill '+statusClass(rep.status)+'">'+statusLabel(rep.status)+'</span>'+
         '<div class="repcard-actions"><button class="minibtn tindak eskalasi-btn" data-repid="'+rep.id+'" '+(canEscalate?'':'disabled')+' style="background:'+(canEscalate?'#D64550':'')+'">'+(rep.status==='eskalasi' ? 'Sudah Dieskalasi ✓' : 'Eskalasi ke DLH Kabupaten')+'</button></div>';
@@ -614,6 +829,7 @@
         var id = parseInt(btn.getAttribute('data-repid'),10);
         var rep = reports.find(function(r){ return r.id === id; });
         if (rep){ rep.status = 'eskalasi'; }
+        saveState();
         renderKades(); renderKasun();
       });
     });
@@ -633,7 +849,11 @@
   });
 
   /* ================= INIT ================= */
-  seedReports();
+  if (!loadState()){
+    seedReports();
+    saveState();
+  }
+  updateSubmitState();
   updatePreviewGauge();
   renderLeaderboard();
   renderKasun();
